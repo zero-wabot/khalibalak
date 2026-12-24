@@ -6,6 +6,10 @@
 <title>خلي بالك — كاشف النصب الصوتي بالعربي</title>
 <meta name="theme-color" content="#0a0f1c">
 <meta name="description" content="ابعت الفويس نوت المشبوه، وخلي بالك يقولك ده نصب ولا لأ، وليه، وإيه اللي تعمله — بالصوت وبالعربي.">
+<meta property="og:title" content="خلي بالك — كاشف النصب الصوتي بالعربي">
+<meta property="og:description" content="الرسالة دي نصب ولا لأ؟ خلي بالك يسمع الفويس نوت ويقولك الحكم بالصوت، مع أسباب من الكلام نفسه.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zero-wabot.github.io/khalibalak/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230ea5a4'/%3E%3Cpath d='M32 12l16 6v14c0 10-7 17-16 20-9-3-16-10-16-20V18z' fill='%230a0f1c'/%3E%3Cpath d='M26 32l4 5 9-10' stroke='%2334d399' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -210,6 +214,7 @@ footer{color:var(--dim2);font-size:12px;text-align:center;padding:18px 0 6px}
 
   <div class="row">
     <button class="btn primary wide" id="playBtn"><span class="em">🔊</span> اسمع التحذير</button>
+    <button class="btn wide" id="reportBtn"><span class="em">📞</span> بلّغ الشرطة (١٢٢)</button>
   </div>
 
   <div class="card" id="sigCard">
@@ -628,13 +633,14 @@ function render(res, transcript){
             (s.quote?'<q>'+esc(s.quote)+'</q>':'')+'<span class="why">'+esc(s.why)+'</span></div></div>';
   }
   for(const r of extra){
-    html += '<div class="sig llm"><div class="w">🧠</div><div><b>'+esc(r.label)+'</b>'+
+    html += '<div class="sig llm"><div class="w">✨</div><div><b>'+esc(r.label)+'</b>'+
             (r.quote?'<q>'+esc(r.quote)+'</q>':'')+(r.why?'<span class="why">'+esc(r.why)+'</span>':'')+'</div></div>';
   }
   if(!html) html='<p class="note">مفيش أنماط نصب معروفة في الرسالة دي.</p>';
   if(!res.llm) html += '<p class="note" style="margin-top:10px">التحليل الذكي مش متاح دلوقتي، فالحكم جاي من علامات النصب المعروفة بس.</p>';
   $("#sigs").innerHTML=html;
 
+  const rb=$("#reportBtn"); if(rb) rb.style.display = (res.verdict==="safe") ? "none" : "";
   $("#vNext").textContent=res.advice;
   $("#dont").innerHTML=res.dont.slice(0,5).map(d=>'<li><span class="x">✕</span><span>'+esc(d)+'</span></li>').join("");
   const quotes = rules.map(r=>r.quote).concat(extra.map(r=>r.quote));
@@ -729,6 +735,7 @@ document.querySelectorAll(".ex").forEach(b=>{
     }catch(e){ toast("المثال مش متاح."); show("home"); }
   });
 });
+$("#reportBtn").addEventListener("click", ()=>{ try{ window.location.href="tel:122"; }catch(e){} });
 $("#playBtn").addEventListener("click", ()=>{ if(!state.result) return; speak(COPY[state.result.verdict].title+". "+state.result.advice); });
 $("#againBtn").addEventListener("click", ()=>{
   stopSpeak(); state.result=null; state.transcript="";
