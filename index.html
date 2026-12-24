@@ -123,7 +123,8 @@ h1{font-size:23px;line-height:1.35;margin:6px 0 6px;font-weight:800}
 textarea{width:100%;min-height:130px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);
   border-radius:14px;padding:12px;font-family:inherit;font-size:16px;line-height:1.7;resize:vertical}
 .note{font-size:12.5px;color:var(--dim2);line-height:1.6}
-.en{border-top:1px solid var(--line);margin-top:26px;padding-top:16px;font-size:13.5px;color:var(--dim2);line-height:1.65}
+.en{border-top:1px solid var(--line);margin-top:26px;padding-top:14px;font-size:13.5px;color:var(--dim2);line-height:1.65}
+.en summary{cursor:pointer;color:var(--dim);font-weight:700;font-size:14px;padding:4px 0 10px;list-style-position:inside}
 .en h4{color:var(--dim);font-size:14px;margin:0 0 6px}
 .en ul{margin:6px 0 12px;padding-inline-start:18px}
 .hidden{display:none !important}
@@ -251,7 +252,8 @@ footer{color:var(--dim2);font-size:12px;text-align:center;padding:18px 0 6px}
   </div>
 </div>
 
-<div class="en">
+<details class="en">
+  <summary>About this demo — English</summary>
   <h4>What this is (for judges and reviewers)</h4>
   <p><b>Khali Balak</b> (“watch out”) is an Arabic voice scam detector. You forward a suspicious voice note or a call recording; it transcribes it, scores it against the patterns real scams use, and answers in Egyptian Arabic — by voice and by text — with a verdict, the exact phrases that triggered it, and the one thing to do next.</p>
   <ul>
@@ -261,7 +263,7 @@ footer{color:var(--dim2);font-size:12px;text-align:center;padding:18px 0 6px}
     <li><b>Why it matters:</b> voice scams — including cloned family voices — are how many people who cannot read or verify a sender lose money, and there is almost no Arabic-first consumer tooling for it.</li>
   </ul>
   <p>Built during the AI for Humanity hackathon, Dec 2026.</p>
-</div>
+</details>
 
 <footer>خلي بالك · ZERO · رأي استرشادي مش ضمان</footer>
 </div>
