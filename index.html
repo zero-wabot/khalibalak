@@ -495,7 +495,8 @@ const RX = {
   secrecy: /(متقولش لحد|ماتقولش لحد|بيني وبينك|متكلمش حد|ماتكلمش حد|محدش يعرف|خليها سر|سر بينا|متبلغش حد)/,
   threat: /(هيتقفل|هتتقفل|هيتمسح|هتتمسح|غرامه|قضيه|هنجيبك|هيحصل مشاكل|حسابك هيقفل|هتتحبس|هيتم القبض|بلاغ|مذكور|حكم قضائي)/,
   pdata: /(الرقم القومي|صوره البطاقه|تاريخ الميلاد|اسمك الكامل|عنوانك بالتفصيل|رقمك القومي|بطاقه الرقم القومي)/,
-  aiVoice: /(صوت ابنك|صوت بنتك|صوتي|ده صوتي|صوته|صوتك انت|مسجل صوتك)/
+  aiVoice: /(صوت ابنك|صوت بنتك|صوتي|ده صوتي|صوته|صوتك انت|مسجل صوتك)/,
+  legit: /(تاكيد العنوان|تأكيد العنوان|هستلم من|عند الباب|ميعادك|العياده|العيادة|الميعاد|فاتوره الشهر|فاتورة الشهر|تم الشحن|مندوب الشحن|هيتم التسليم|موعد التسليم)/
 };
 const SIGNALS = [
   { id:"otp",       w:32, em:"🔑", label:"بيطلب كود أو بيانات سرية",       why:"مفيش جهة محترمة بتطلب كود التحقق أو الرقم السري بالتليفون.", rx:["otp"] },
@@ -532,7 +533,9 @@ function analyzeRules(text){
   if(ids.includes("authority") && ids.includes("urgent")) score+=8;
   if(ids.includes("family") && ids.includes("money")) score+=8;
   if(ids.includes("authority") && (ids.includes("money")||ids.includes("otp"))) score+=10;
-  score=Math.min(100, score);
+  const highRisk = ids.includes("otp") || ids.includes("remote") || ids.includes("money");
+  if(!highRisk && RX.legit.test(norm)) score -= 12;
+  score=Math.max(0, Math.min(100, score));
   return { score, signals:found };
 }
 function verdictFor(score){ return score>=55 ? "scam" : score>=25 ? "suspicious" : "safe"; }
@@ -544,7 +547,10 @@ function llmPrompt(text){
       "أنت خبير في كشف النصب والاحتيال الصوتي في مصر. هتقرا نص مكالمة أو فويس نوت وتحكم هل ده نصب."+
       " رد بـ JSON بس، من غير أي كلام بره، بالشكل ده: "+
       '{"verdict":"scam"|"suspicious"|"safe","score":0,"reasons":[{"label":"سبب قصير بالمصري","quote":"جملة حرفية من النص","why":"سطر واحد"}],"advice":"جملة واحدة قصيرة بالمصري يقولها للمستخدم","dont":["حاجة مايعملهاش"]}'+
-      " قواعد: كل quote لازم يكون مقطع موجود حرفيًا في النص. score من 0 لـ100 (100 = نصب واضح). مفيش أي شرح خارج الـJSON." },
+      " قواعد: كل quote لازم يكون مقطع موجود حرفيًا في النص. score من 0 لـ100 (100 = نصب واضح)."+
+      " خد بالك: رسالة شحن أو توصيل بتأكد العنوان أو تطلب رسوم شحن بسيطة عند الاستلام = سليم (score أقل من 25)."+
+      " الفلوس اللي بتتحول على محفظة أو رقم شخصي، أو طلب كود أو بيانات كارت، أو تنزيل تطبيق، أو تهديد = نصب."+
+      " مفيش أي شرح خارج الـJSON." },
     { role:"user", content:"النص:\n"+text }
   ];
 }
@@ -634,8 +640,14 @@ const COPY = {
     dont:["لسه متبعتش بيانات لو حد طلبها","اتأكد من الرقم بنفسك لو الموضوع فلوس","لو حسّيت إن فيه حاجة غلط، اسأل حد"] }
 };
 function merge(local, llm){
-  const score = Math.max(local.score, llm ? llm.score : 0);
+  let score = Math.max(local.score, llm ? llm.score : 0);
   let verdict = verdictFor(score);
+  // The rule layer is the evidence. A model-only scare needs a lot of corroboration
+  // before it may call something a scam outright; otherwise it tops out at "suspicious".
+  if(llm && llm.verdict === "scam" && local.score < 25){
+    const strong = (llm.reasons || []).length >= 3;
+    if(!(llm.score >= 85 && strong)){ score = Math.min(score, 54); verdict = "suspicious"; }
+  }
   if(llm && llm.verdict==="scam" && verdict==="safe") verdict="suspicious";
   if(llm && llm.verdict==="safe" && verdict==="safe" && local.score<15) verdict="safe";
   const advice = (llm && llm.advice && llm.advice.length>8) ? llm.advice : COPY[verdict].next;
