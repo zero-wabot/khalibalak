@@ -2,7 +2,7 @@
 
 **An Arabic voice scam detector.** Forward a suspicious voice note or a call recording; it tells you — by voice, in Egyptian Arabic — whether it is a scam, why, and the one thing to do next.
 
-Live: https://zero-wabot.github.io/khalibalak/
+Live: https://zero-wabot.github.io/khalibalak/ · Demo video (78s): https://zero-wabot.github.io/khalibalak/khali-balak-demo.mp4
 Built during **AI for Humanity** (Devpost), December 2026.
 
 ---
@@ -34,7 +34,7 @@ voice note ──▶ Whisper (speech-to-text) ──▶ signal engine ──▶ 
                                       pattern scoring          second opinion
 ```
 
-**1. Speech to text.** Whisper (large-v3-turbo) through a Cloudflare Worker. Falls back to on-device dictation (Web Speech) when the hosted engine is rate-limited.
+**1. Speech to text.** Whisper large-v3, with a fallback chain: our own Cloudflare Worker first, then a hosted Whisper large-v3 endpoint, then on-device dictation (Web Speech), then pasted text. A scam checker that fails silently is worse than useless, so every link has a next link.
 
 **2. The signal engine (the core, and it is not a wrapper).** Ten weighted signals, matched on soft-normalised Arabic (alef/ya/ta-marbuta unified, diacritics dropped) so `حالًا`, `حالا` and `حالاً` all hit, while the quote shown to the user is sliced from the **original** text:
 
